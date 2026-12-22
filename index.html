@@ -22,15 +22,48 @@
     try{
       if(!('DecompressionStream' in window)) throw new Error('Actualizá Chrome para abrir el juego.');
       const urls=Array.from({length:9},(_,i)=>`./source/part-${String(i+1).padStart(2,'0')}.txt`);
-      const parts=await Promise.all(urls.map(async url=>{const r=await fetch(url);if(!r.ok)throw new Error('Falta un archivo del juego.');return r.text()}));
+      const parts=await Promise.all(urls.map(async url=>{
+        const r=await fetch(url);
+        if(!r.ok) throw new Error('Falta un archivo del juego.');
+        return r.text();
+      }));
       const binary=atob(parts.join('').trim());
       const bytes=new Uint8Array(binary.length);
-      for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+      for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
       const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       const html=await new Response(stream).text();
-      if(!html.includes('Canchita 13'))throw new Error('El archivo del juego no se pudo verificar.');
-      document.open();document.write(html);document.close();
-    }catch(error){status.textContent=error.message||'No se pudo cargar el juego. Revisá tu conexión e intentá nuevamente.';}
+      if(!html.includes('Canchita 13')) throw new Error('El archivo del juego no se pudo verificar.');
+
+      const parsed=new DOMParser().parseFromString(html,'text/html');
+      parsed.documentElement.lang=parsed.documentElement.lang||'es';
+      if(!parsed.querySelector('meta[name="viewport"]')){
+        const meta=parsed.createElement('meta');
+        meta.name='viewport';meta.content='width=device-width, initial-scale=1, viewport-fit=cover';
+        parsed.head.appendChild(meta);
+      }
+      if(!parsed.querySelector('meta[name="theme-color"]')){
+        const meta=parsed.createElement('meta');
+        meta.name='theme-color';meta.content='#101b17';
+        parsed.head.appendChild(meta);
+      }
+      let manifest=parsed.querySelector('link[rel="manifest"]');
+      if(!manifest){manifest=parsed.createElement('link');manifest.rel='manifest';parsed.head.appendChild(manifest);}
+      manifest.href='./manifest.webmanifest';
+      let icon=parsed.querySelector('link[rel="icon"]');
+      if(!icon){icon=parsed.createElement('link');icon.rel='icon';parsed.head.appendChild(icon);}
+      icon.href='./icons/icon.svg';
+      icon.type='image/svg+xml';
+      if(!parsed.title) parsed.title='Canchita 13';
+
+      if('serviceWorker' in navigator){
+        try{await navigator.serviceWorker.register('./sw.js',{scope:'./'});}catch(e){console.warn('No se pudo activar el modo sin conexión:',e);}
+      }
+      document.open();
+      document.write('<!doctype html>\\n'+parsed.documentElement.outerHTML);
+      document.close();
+    }catch(error){
+      status.textContent=error.message||'No se pudo cargar el juego. Revisá tu conexión e intentá nuevamente.';
+    }
   })();
   </script>
 </body>
