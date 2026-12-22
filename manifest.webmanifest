@@ -1,0 +1,13 @@
+{
+  "id":"./",
+  "name":"Canchita 13",
+  "short_name":"Canchita 13",
+  "description":"Fútbol arcade y modo real 11 contra 11.",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"any",
+  "background_color":"#101b17",
+  "theme_color":"#101b17",
+  "icons":[{"src":"./icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
