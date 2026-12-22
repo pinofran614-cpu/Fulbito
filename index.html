@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b17">
+  <meta name="description" content="Canchita 13: fútbol arcade y modo real 11 contra 11.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <title>Canchita 13</title>
+</head>
+<body style="margin:0;background:#101b17;color:#e8f3ec;font:600 18px Arial,sans-serif;display:grid;min-height:100vh;place-items:center">
+  <p id="loading">Cargando Canchita 13…</p>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(() => {});
+    }
+    (async () => {
+      const response = await fetch('./source/Canchita13.html.gz');
+      if (!response.ok || !response.body) throw new Error('No se pudo cargar el juego. Revisá tu conexión.');
+      if (!('DecompressionStream' in window)) throw new Error('Este navegador no permite abrir esta versión. Actualizá Chrome.');
+      const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+      const html = await new Response(stream).text();
+      document.open();
+      document.write(html);
+      document.close();
+    })().catch(error => {
+      const p = document.getElementById('loading');
+      if (p) p.textContent = error.message || 'No se pudo iniciar Canchita 13.';
+    });
+  </script>
+</body>
+</html>
