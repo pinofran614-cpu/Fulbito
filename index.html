@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101b17">
-  <meta name="description" content="Canchita 13, fútbol arcade para jugar en celular o computadora.">
+  <meta name="description" content="Canchita 13.">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
   <title>Canchita 13</title>
@@ -36,6 +37,7 @@
 
       const parsed=new DOMParser().parseFromString(html,'text/html');
       parsed.documentElement.lang=parsed.documentElement.lang||'es';
+      if(!parsed.querySelector('meta[name="robots"]')){const robots=parsed.createElement('meta');robots.name='robots';robots.content='noindex, nofollow, noarchive, nosnippet';parsed.head.appendChild(robots);}
       if(!parsed.querySelector('meta[name="viewport"]')){
         const meta=parsed.createElement('meta');
         meta.name='viewport';meta.content='width=device-width, initial-scale=1, viewport-fit=cover';
